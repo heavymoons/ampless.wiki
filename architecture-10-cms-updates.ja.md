@@ -21,7 +21,7 @@ ampless は複数の npm パッケージとして出荷する。生成された�
 my-site/
 ├── package.json                 ← ampless + @ampless/* に依存
 ├── cms.config.ts                ← ユーザ設定（site、plugins、media、cache）
-├── themes-registry.ts           ← ユーザ管理のテーマ一覧
+├── themes-registry.ts           ← テーマ一覧（upgrade で再生成）
 ├── amplify/
 │   ├── backend.ts               ← 薄い：defineAmplessBackend(...) を呼ぶだけ
 │   ├── data/resource.ts         ← 薄い：amplessSchemaModels(a) を spread
@@ -48,7 +48,13 @@ pnpm update ampless @ampless/admin @ampless/runtime @ampless/backend \
 npx create-ampless@beta --upgrade
 ```
 
-`--upgrade` はプロジェクト内の **ampless 管理パス**（管理ルート、内部ルートシェル、API プロキシルート）を現在のテンプレートと同期する。管理パスのリストは [`packages/create-ampless/src/upgrade.ts`](https://github.com/heavymoons/ampless/blob/main/packages/create-ampless/src/upgrade.ts) の `AMPLESS_MANAGED_APP_PATHS` に固定されている。管理パス外のユーザ所有ファイル（`themes/`、`app/page.tsx`、`cms.config.ts` 等）は触らない。
+`--upgrade` はプロジェクト内のテンプレート由来のファイル（管理ルート、内部ルートシェル、API プロキシルート、`app/page.tsx` などのディスパッチャルート等）を現在のテンプレートの内容で上書きし、[`packages/create-ampless/src/upgrade.ts`](https://github.com/heavymoons/ampless/blob/main/packages/create-ampless/src/upgrade.ts) の `AMPLESS_MANAGED_APP_PATHS` に固定された **ampless 管理パス** からは、テンプレートに無くなったファイルを削除する。保護対象のファイル（`cms.config.ts`、`.env*`、`plugins/` 等）は上書きしない。テーマは別扱いになる：
+
+- 公式テーマ（`blog`、`minimal`、`landing`、`corporate`、`docs`、`dads`）は upgrade のたびに削除され、テンプレートから丸ごとコピーし直される。直接加えた編集は失われる（各テーマディレクトリ内の `README.md` と `.gitignore` だけは残る）。プロジェクトに無い公式テーマ（scaffold 時に選ばなかった、または削除した）は追加し直される。
+- `themes/my-*` と、公式テーマ以外の名前のディレクトリは触らない。ただし `_shared` や `plugin-` で始まる名前のディレクトリ（`plugin-local`、`plugin-standalone` 等）はテーマではないとみなされ、削除される。
+- `themes-registry.ts` は `themes/` 配下のディレクトリから再生成されるため、手で加えた編集は残らない。
+
+公式テーマをカスタマイズするときは、先に `my-*` ディレクトリへコピーし（`npx create-ampless@beta copy-theme blog my-blog`）、コピー側を編集する。
 
 その後 `git push` で Amplify Hosting のビルドが走る — 型チェック、Lambda バンドル、CDK 差分のデプロイ。ampless 側のリリースノートは Version Packages bot（changesets）が管理する。ユーザプロジェクトは bump 後のパッケージに入った変更を取り込むだけ。
 

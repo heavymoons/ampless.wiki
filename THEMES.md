@@ -287,4 +287,7 @@ larger bundle proportional to the number of installed themes; the
 benefit is no rebuild on every theme decision.
 
 If a theme stops being used, remove it: drop `themes/<name>/` and the
-import + map entry in `themes-registry.ts`, then redeploy.
+import + map entry in `themes-registry.ts`, then redeploy. An official
+theme (`blog`, `minimal`, `landing`, `corporate`, `docs`, `dads`)
+removed this way comes back on the next `create-ampless upgrade`, which
+re-copies every official theme and regenerates `themes-registry.ts`.

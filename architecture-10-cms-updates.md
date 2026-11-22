@@ -21,7 +21,7 @@ The scaffolded project is a thin shell: `cms.config.ts`, theme overlay, route sh
 my-site/
 ├── package.json                 ← project depends on ampless + @ampless/*
 ├── cms.config.ts                ← user config (site, plugins, media, cache)
-├── themes-registry.ts           ← user-managed theme list
+├── themes-registry.ts           ← theme list (regenerated on upgrade)
 ├── amplify/
 │   ├── backend.ts               ← thin: calls defineAmplessBackend(...)
 │   ├── data/resource.ts         ← thin: spreads amplessSchemaModels(a)
@@ -48,7 +48,13 @@ pnpm update ampless @ampless/admin @ampless/runtime @ampless/backend \
 npx create-ampless@beta --upgrade
 ```
 
-`--upgrade` syncs the **ampless-managed paths** in the project (admin routes, internal route shells, API proxy routes) to whatever the current template ships. The list of managed paths is fixed in [`packages/create-ampless/src/upgrade.ts`](https://github.com/heavymoons/ampless/blob/main/packages/create-ampless/src/upgrade.ts) (`AMPLESS_MANAGED_APP_PATHS`). User-owned files outside those paths (`themes/`, `app/page.tsx`, `cms.config.ts`, etc.) are never touched.
+`--upgrade` overwrites the template-owned files in the project (admin routes, internal route shells, API proxy routes, dispatcher routes such as `app/page.tsx`, …) with whatever the current template ships, and removes files the template no longer ships from the **ampless-managed paths** fixed in [`packages/create-ampless/src/upgrade.ts`](https://github.com/heavymoons/ampless/blob/main/packages/create-ampless/src/upgrade.ts) (`AMPLESS_MANAGED_APP_PATHS`). Protected files (`cms.config.ts`, `.env*`, `plugins/`, etc.) are never overwritten. Themes are handled separately:
+
+- The official themes (`blog`, `minimal`, `landing`, `corporate`, `docs`, `dads`) are deleted and copied fresh from the template on every upgrade, so edits made directly inside them are lost — only `README.md` and `.gitignore` in each theme directory are kept. An official theme missing from the project (not selected at scaffold time, or deleted) is added back.
+- `themes/my-*` directories, and other directories not named after an official theme, are left untouched — except directories named `_shared` or starting with `plugin-` (e.g. `plugin-local`, `plugin-standalone`), which are not themes and are deleted.
+- `themes-registry.ts` is regenerated from the directories under `themes/`, so hand edits to it are not kept.
+
+To customize an official theme, copy it to a `my-*` directory first (`npx create-ampless@beta copy-theme blog my-blog`) and edit the copy.
 
 Then `git push` triggers the Amplify Hosting build: type-check, bundle Lambdas, deploy the CDK changes. The Version Packages bot (changesets) handles the release notes on the ampless side; user projects see whatever made it into the bumped package versions.
 

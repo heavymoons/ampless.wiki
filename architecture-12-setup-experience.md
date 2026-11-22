@@ -97,17 +97,17 @@ cd my-blog
 npx create-ampless@beta upgrade        # or: --upgrade
 ```
 
-The upgrade command syncs `AMPLESS_MANAGED_APP_PATHS` (admin routes, internal route shells) and deletes any retired files listed in `AMPLESS_RETIRED_PATHS`. User-owned files outside those paths (themes, `cms.config.ts`, `app/page.tsx`, etc.) are never touched. `--dry-run` shows what would change without writing.
+The upgrade command overwrites the template-owned files (admin routes, internal route shells, dispatcher routes such as `app/page.tsx`, …), removes files the template no longer ships under `AMPLESS_MANAGED_APP_PATHS`, and deletes any retired files listed in `AMPLESS_RETIRED_PATHS`. Protected files (`cms.config.ts`, `.env*`, `plugins/`, etc.) are never overwritten; themes follow the rules below. `--dry-run` shows what would change without writing.
 
 ### Theme customization workflow
 
-The shipped themes (`blog`, `corporate`, …) are *managed* — `--upgrade` rewrites them when the template changes. To customise a theme without losing your edits on upgrade, copy it to a `my-`-prefixed directory:
+The official themes (`blog`, `minimal`, `landing`, `corporate`, `docs`, `dads`) are *managed* — every `--upgrade` deletes them and copies them fresh from the template, so edits made directly inside them are lost (only `README.md` and `.gitignore` in each theme directory are kept). An official theme missing from the project is added back. To customise a theme without losing your edits on upgrade, copy it to a `my-`-prefixed directory:
 
 ```bash
 npx create-ampless@beta copy-theme blog my-blog
 ```
 
-Files in `themes/my-blog/` are user-owned; upgrades leave them alone. The full workflow is documented in the project's `THEMES.md`.
+Files in `themes/my-blog/` are user-owned; upgrades leave them alone, as they do other theme directories not named after an official theme (directories named `_shared` or starting with `plugin-`, such as `plugin-local` and `plugin-standalone`, are not themes and are deleted). `themes-registry.ts` is regenerated from the directories under `themes/` on every upgrade, so the copy stays registered, but hand edits to the registry are not kept. The full workflow is documented in the project's `THEMES.md`.
 
 ### Distribution Methods
 

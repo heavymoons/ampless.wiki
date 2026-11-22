@@ -97,17 +97,17 @@ cd my-blog
 npx create-ampless@beta upgrade        # または --upgrade
 ```
 
-upgrade コマンドは `AMPLESS_MANAGED_APP_PATHS`（管理ルートと内部ルートシェル）を同期し、`AMPLESS_RETIRED_PATHS` にある retired ファイルがあれば削除する。管理パスの外にあるユーザ所有ファイル（テーマ、`cms.config.ts`、`app/page.tsx` 等）は触らない。`--dry-run` で書き込みなしの差分プレビューが見られる。
+upgrade コマンドはテンプレート由来のファイル（管理ルート、内部ルートシェル、`app/page.tsx` などのディスパッチャルート等）を上書きし、`AMPLESS_MANAGED_APP_PATHS` 配下からテンプレートに無くなったファイルを削除し、`AMPLESS_RETIRED_PATHS` にある retired ファイルがあれば削除する。保護対象のファイル（`cms.config.ts`、`.env*`、`plugins/` 等）は上書きしない。テーマの扱いは下記の通り。`--dry-run` で書き込みなしの差分プレビューが見られる。
 
 ### テーマカスタマイズの流れ
 
-同梱テーマ（`blog`、`corporate`、…）は *managed* — `--upgrade` でテンプレートが更新されると上書きされる。アップグレードで自分の編集を失わずカスタマイズするには、`my-` プレフィックス付きディレクトリにコピーする：
+公式テーマ（`blog`、`minimal`、`landing`、`corporate`、`docs`、`dads`）は *managed* — `--upgrade` のたびに削除され、テンプレートから丸ごとコピーし直されるので、直接加えた編集は失われる（各テーマディレクトリ内の `README.md` と `.gitignore` だけは残る）。プロジェクトに無い公式テーマは追加し直される。アップグレードで自分の編集を失わずカスタマイズするには、`my-` プレフィックス付きディレクトリにコピーする：
 
 ```bash
 npx create-ampless@beta copy-theme blog my-blog
 ```
 
-`themes/my-blog/` 配下はユーザ所有扱いで、upgrade は触らない。詳しい流れはプロジェクトの `THEMES.md` を参照。
+`themes/my-blog/` 配下はユーザ所有扱いで、upgrade は触らない（公式テーマ以外の名前のディレクトリも同様。ただし `_shared` や `plugin-` で始まる名前のディレクトリ（`plugin-local`、`plugin-standalone` 等）はテーマではないとみなされ、削除される）。`themes-registry.ts` は upgrade のたびに `themes/` 配下のディレクトリから再生成されるので、コピーは登録されたまま残るが、registry に手で加えた編集は残らない。詳しい流れはプロジェクトの `THEMES.md` を参照。
 
 ### 配布方式
 
